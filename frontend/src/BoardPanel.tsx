@@ -1,47 +1,48 @@
-import { useState } from 'react';
-import { Group } from './types';
-import { GroupPanel } from './GroupPanel';
+import {Group} from './types';
+import {GroupPanel} from './GroupPanel';
 
-export interface BoardPanelProps {
-	report: { groups: Group[]; summary: { runs: number; failure_groups: number; failed_job_minutes: number; flaky_candidates: number } };
-	selected: Group | null;
-	setSelected: (group: Group | null) => void;
-	editable: boolean;
-	exportReport: (format: string) => void;
-}
-
-export function BoardPanel({ report, selected, setSelected, editable, exportReport }: BoardPanelProps) {
-	const [hovered, setHovered] = useState<Group | null>(null);
-
-	return (
-		<section className="panel">
-			<div className="section-head">
-				<h2>Prioritized failures</h2>
-				<div className="actions">
-					{['json', 'csv', 'markdown'].map(x => (
-						<button className="secondary" key={x} onClick={() => exportReport(x)}>
-							{x.toUpperCase()}
-						</button>
-					))}
-				</div>
-			</div>
-			<p>{report.summary.failure_groups} failure signatures · {report.summary.failed_job_minutes} failed job minutes</p>
-			<div className="groups-list">
-				{report.groups.map(group => (
-					<div
-						key={group.id}
-						className={selected?.id === group.id ? 'group-item selected' : 'group-item'}
-						onClick={() => setSelected(group)}
-						title={`View details for ${group.job}`}
-						onMouseOver={() => setHovered(group)}
-						onMouseOut={() => setHovered(null)}
-					>
-						<strong>{group.job}</strong>
-						{group.test && <span>/ {group.test}</span>}
-						<small>{group.repository} · {group.workflow}</small>
-					</div>
-				))}
-			</div>
-		</section>
-	);
+export function BoardPanel({
+  report,
+  selected,
+  setSelected,
+  editable,
+  exportReport,
+}: {
+  report: { groups: Group[]; summary: any };
+  selected: Group | null;
+  setSelected: (g: Group | null) => void;
+  editable: boolean;
+  exportReport: (format: string) => void;
+}) {
+  return (
+    <section className="panel">
+      <div className="section-head">
+        <h2>Prioritized failures</h2>
+      </div>
+      {report.groups.length === 0 ? (
+        <p>No failure groups</p>
+      ) : (
+        <ul>
+          {report.groups.map((group) => (
+            <li
+              key={group.id}
+              onClick={() => setSelected(group)}
+              className={selected?.id === group.id ? 'active' : ''}
+            >
+              <span>{group.job}</span>
+              {group.test && <span>{` / ${group.test}`}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {selected && (
+        <GroupPanel
+          group={selected}
+          editable={editable}
+          onSaved={() => setSelected(null)}
+          onClose={() => setSelected(null)}
+        />
+      )}
+    </section>
+  );
 }
