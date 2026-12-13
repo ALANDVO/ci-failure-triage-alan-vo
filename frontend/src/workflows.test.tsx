@@ -39,7 +39,7 @@ describe('CI workflows',()=>{
    {...baseGroup,id:'g2',repository:'demo/service',workflow:'CD',job:'build',test:'deploy',triage:{status:'investigating',owner:'Alan',note:'Check the connection pool',revision:1}},
   ];
   it('opens GroupPanel when clicking a group in the board',async()=>{
-   const reportProp={{groups:testGroups,summary:{runs:5,jobs:10,outcomes:{},failed_job_minutes:0,failure_groups:2,total_job_minutes:0,limitations:[]}}};const onSaved=vi.fn();const onClose=vi.fn();render(<BoardPanel report={reportProp} selected={null} setSelected={vi.fn()} editable={true} exportReport={vi.fn()} />);
+   const reportProp = {groups: testGroups,summary:{runs:5,jobs:10,outcomes:{},failed_job_minutes:0,failure_groups:2,total_job_minutes:0,limitations:[]}};const onSaved=vi.fn();const onClose=vi.fn();render(<BoardPanel report={reportProp} selected={null} setSelected={vi.fn()} editable={true} exportReport={vi.fn()} />);
    fireEvent.click(screen.getByText('test1'));
    await waitFor(()=>expect(onSaved).not.toHaveBeenCalled());
    await waitFor(()=>expect(screen.getByText('Check the connection pool')).toBeInTheDocument());
@@ -47,7 +47,7 @@ describe('CI workflows',()=>{
    await waitFor(()=>expect(onClose).toHaveBeenCalled());
   });
   it('clears selection and returns to list view when closing the panel via save',async()=>{
-   const reportProp={{groups:testGroups,summary:{runs:5,jobs:10,outcomes:{},failed_job_minutes:0,failure_groups:2,total_job_minutes:0,limitations:[]}}};render(<BoardPanel report={reportProp} selected={testGroups[0]} setSelected={vi.fn()} editable={true} exportReport={vi.fn()} />);
+   const reportProp = {groups: testGroups,summary:{runs:5,jobs:10,outcomes:{},failed_job_minutes:0,failure_groups:2,total_job_minutes:0,limitations:[]}};render(<BoardPanel report={reportProp} selected={testGroups[0]} setSelected={vi.fn()} editable={true} exportReport={vi.fn()} />);
    await waitFor(()=>expect(screen.getByText('Check the connection pool')).toBeInTheDocument());
    fireEvent.click(screen.getByText('Save triage'));
    await waitFor(()=>expect(screen.queryByText('Check the connection pool')).not.toBeInTheDocument());
