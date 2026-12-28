@@ -123,3 +123,10 @@ def test_cancelled_not_treated_as_failure(client,run):
 def test_unclassified_failure_is_visible(client,run):
     run['jobs'][0]['log']='Process exited without output';ingest(client,run)
     assert client.get('/api/report').json()['groups'][0]['classification']=='unclassified'
+
+
+def test_load_version_from_file():
+    """Test that _load_version reads VERSION file correctly."""
+    from app.main import _load_version
+    version = _load_version()
+    assert version == "1.11.0", f"Expected version 1.11.0 but got {version}"
