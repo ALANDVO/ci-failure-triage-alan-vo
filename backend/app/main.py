@@ -20,18 +20,15 @@ from app.services.evaluation import evaluate
 def _load_version() -> str:
     """Read the product version from the VERSION file rather than hardcoding."""
     here = os.path.dirname(os.path.abspath(__file__))
-    for candidate in (
-        os.path.join(here, "VERSION"),
-        os.path.join(here, "..", "VERSION"),
-        os.path.join(here, "..", "..", "VERSION"),
-    ):
-        try:
-            with open(candidate, encoding="utf-8") as f:
-                v = f.read().strip()
-            if v:
-                return v
-        except (FileNotFoundError, OSError):
-            pass
+    repo_root = os.path.dirname(os.path.dirname(here))
+    version_file = os.path.join(repo_root, "VERSION")
+    try:
+        with open(version_file, encoding="utf-8") as f:
+            v = f.read().strip()
+        if v:
+            return v
+    except (FileNotFoundError, OSError):
+        pass
     return "0.0.0"
 
 
